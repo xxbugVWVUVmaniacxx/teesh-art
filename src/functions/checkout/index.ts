@@ -88,6 +88,10 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
         product_data: {
           name: `${products[i].name} (${item.size})`,
           images: products[i].images.length > 0 ? [products[i].images[0]] : undefined,
+          metadata: {
+            productId: item.productId,
+            size: item.size,
+          },
         },
         unit_amount: products[i].priceCents,
       },

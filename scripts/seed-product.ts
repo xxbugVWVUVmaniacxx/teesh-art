@@ -18,6 +18,16 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 
+// Placeholder Printful catalog variant IDs for the Bella+Canvas 3001 Unisex
+// Jersey Short Sleeve Tee ("Black" colorway). These are stand-ins for sandbox
+// testing ONLY and MUST be verified against the live Printful catalog at go-live.
+const PLACEHOLDER_PRINTFUL_VARIANT_IDS: Record<string, number> = {
+  S: 4012,
+  M: 4013,
+  L: 4014,
+  XL: 4015,
+};
+
 function parseArgs(args: string[]): Record<string, string> {
   const result: Record<string, string> = {};
   for (let i = 0; i < args.length; i++) {
@@ -113,6 +123,11 @@ async function main() {
       status: "active",
       createdAt: now,
       updatedAt: now,
+      // Placeholder Printful mapping (sandbox). Verify variant IDs at go-live.
+      printfulVariantIds: PLACEHOLDER_PRINTFUL_VARIANT_IDS,
+      // Stand-in print file: reuse the existing placeholder image URL until
+      // real print-ready artwork is produced.
+      printFileUrl: product.images[0],
     };
 
     await docClient.send(
