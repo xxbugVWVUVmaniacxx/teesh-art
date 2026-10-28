@@ -158,6 +158,7 @@ Resources:
           TABLE_NAME: !Ref TeeshArtTable
           STRIPE_SECRET_ARN: !Ref StripeSecretArn
           SITE_URL: !Ref SiteUrl
+          PRINTFUL_CONFIRM: 'false'
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref TeeshArtTable
