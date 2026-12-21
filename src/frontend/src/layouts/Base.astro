@@ -2,11 +2,20 @@
 import CartCount from '../components/CartCount.tsx';
 import { withBase } from '../lib/url';
 
+// Self-hosted fonts (SIL Open Font License 1.1, commercial use allowed).
+// Anton: condensed display face for headlines. Space Grotesk: body/UI.
+import '@fontsource/anton/400.css';
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+
 interface Props {
   title?: string;
 }
 
 const { title = 'teesh-art' } = Astro.props;
+const year = new Date().getFullYear();
+const tickerItems = ['Original art', 'Printed on demand', 'Wear it loud', 'teesh-art'];
 ---
 
 <!doctype html>
@@ -14,6 +23,7 @@ const { title = 'teesh-art' } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0b" />
     <title>{title}</title>
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-BLD10M6V5F"></script>
@@ -24,6 +34,99 @@ const { title = 'teesh-art' } = Astro.props;
       gtag('config', 'G-BLD10M6V5F');
     </script>
     <style is:global>
+      /* =========================================================
+         DESIGN TOKENS
+         Color rule: the owner is red-green colorblind. State colors
+         are Okabe-Ito blue/orange ONLY, and every state is paired with
+         a non-color cue (icon, label, strikethrough or pattern).
+         The yellow accent is decorative and never carries meaning.
+         ========================================================= */
+      :root {
+        /* Color: brand */
+        --color-ink: #0b0b0b;
+        --color-ink-2: #1c1b19;
+        --color-paper: #efebe3;
+        --color-paper-2: #e2dccf;
+        --color-white: #ffffff;
+        --color-muted: #4a4741;        /* 7.6:1 on paper */
+        --color-muted-on-ink: #b8b2a6; /* 9.0:1 on ink */
+        --color-accent: #ffd400;       /* hazard yellow, decorative only */
+
+        /* Color: state (Okabe-Ito) */
+        --color-state-info: #0072b2;     /* success / selected / info */
+        --color-state-info-ink: #ffffff; /* 5.1:1 on info */
+        --color-state-warn: #e69f00;     /* error / sold out / warning */
+        --color-state-warn-ink: #0b0b0b; /* 9.3:1 on warn */
+
+        /* Color: roles */
+        --color-bg: var(--color-paper);
+        --color-fg: var(--color-ink);
+        --color-border: var(--color-ink);
+        --color-focus: var(--color-state-info);
+
+        /* Type */
+        --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+        --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --text-xs: 0.75rem;
+        --text-sm: 0.875rem;
+        --text-base: 1rem;
+        --text-lg: 1.25rem;
+        --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+        --text-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+        --text-3xl: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+        --text-hero: clamp(5rem, 24vw, 19rem);
+        --leading-tight: 0.92;
+        --leading-body: 1.55;
+        --tracking-caps: 0.12em;
+
+        /* Spacing */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-7: 3rem;
+        --space-8: 5rem;
+        --gutter: clamp(1rem, 3vw, 2rem);
+        --max-width: 1200px;
+
+        /* Radius (hard edges are the brand; pill reserved for tags) */
+        --radius-0: 0;
+        --radius-sm: 2px;
+        --radius-pill: 999px;
+
+        /* Borders / elevation */
+        --border-thick: 3px solid var(--color-border);
+        --border-thin: 2px solid var(--color-border);
+        --shadow-hard: 4px 4px 0 var(--color-ink);
+        --shadow-hard-lg: 8px 8px 0 var(--color-ink);
+
+        /* Motion */
+        --dur-fast: 120ms;
+        --dur-base: 220ms;
+        --dur-ticker: 28s;
+        --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          --dur-fast: 0ms;
+          --dur-base: 0ms;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      /* =========================================================
+         BASE
+         ========================================================= */
       *,
       *::before,
       *::after {
@@ -32,19 +135,57 @@ const { title = 'teesh-art' } = Astro.props;
         padding: 0;
       }
 
+      html {
+        overflow-x: clip;
+        scroll-behavior: smooth;
+      }
+
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-          sans-serif;
-        line-height: 1.5;
-        color: #1a1a1a;
-        background: #fafafa;
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        color: var(--color-fg);
+        background: var(--color-bg);
         -webkit-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Film grain: static SVG noise over the whole document, never intercepts input. */
+      body::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        pointer-events: none;
+        opacity: 0.09;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        font-weight: 400;
+        line-height: var(--leading-tight);
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
       }
 
       .container {
-        max-width: 960px;
+        width: 100%;
+        max-width: var(--max-width);
         margin: 0 auto;
-        padding: 1.5rem 1rem;
+        padding: var(--space-5) var(--gutter);
+      }
+
+      main.container {
+        flex: 1;
       }
 
       a {
@@ -58,96 +199,375 @@ const { title = 'teesh-art' } = Astro.props;
         display: block;
       }
 
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      ::selection {
+        background: var(--color-accent);
+        color: var(--color-ink);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--color-focus);
+        outline-offset: 3px;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: var(--space-4);
+        top: -100px;
+        z-index: 200;
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-accent);
+        color: var(--color-ink);
+        font-weight: 700;
+        border: var(--border-thin);
+      }
+
+      .skip-link:focus {
+        top: var(--space-4);
+      }
+
+      /* Small uppercase label used across the site */
+      .eyebrow {
+        font-family: var(--font-body);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+      }
+
+      .page-title {
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-5);
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-bottom: var(--space-5);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        border-bottom: 2px solid currentColor;
+        padding-bottom: 2px;
+        transition: gap var(--dur-fast) var(--ease-snap);
+      }
+
+      .back-link:hover {
+        gap: var(--space-3);
+      }
+
+      /* =========================================================
+         BUTTONS (shared by Add to Cart, Checkout, links-as-buttons)
+         ========================================================= */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: 3.25rem;
+        padding: var(--space-3) var(--space-6);
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        color: var(--color-ink);
+        background: var(--color-accent);
+        border: var(--border-thick);
+        border-radius: var(--radius-0);
+        box-shadow: var(--shadow-hard);
+        cursor: pointer;
+        transition:
+          transform var(--dur-fast) var(--ease-snap),
+          box-shadow var(--dur-fast) var(--ease-snap),
+          background var(--dur-base);
+      }
+
+      .btn:hover:not(:disabled) {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 var(--color-ink);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translate(4px, 4px);
+        box-shadow: 0 0 0 var(--color-ink);
+      }
+
+      .btn--ink {
+        background: var(--color-ink);
+        color: var(--color-paper);
+        box-shadow: 4px 4px 0 var(--color-accent), 4px 4px 0 3px var(--color-ink);
+      }
+
+      /* =========================================================
+         HEADER / NAV
+         ========================================================= */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--color-paper);
+        border-bottom: var(--border-thick);
+      }
+
+      .ticker {
+        background: var(--color-ink);
+        color: var(--color-accent);
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        padding: 0.35rem 0;
+      }
+
+      .ticker-track {
+        display: inline-flex;
+        animation: ticker var(--dur-ticker) linear infinite;
+      }
+
+      .ticker-track span {
+        padding-right: var(--space-5);
+      }
+
+      .ticker-track span::after {
+        content: '\2605';
+        padding-left: var(--space-5);
+      }
+
+      @keyframes ticker {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ticker-track {
+          animation: none;
+        }
+      }
+
       .nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem 0;
-        margin-bottom: 1.5rem;
-        border-bottom: 1px solid #e0e0e0;
+        gap: var(--space-4);
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: var(--space-3) var(--gutter);
       }
 
       .nav-brand {
-        font-size: 1.25rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.25rem);
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .nav-brand-mark {
+        display: inline-block;
+        width: 0.8em;
+        height: 0.8em;
+        background: var(--color-accent);
+        border: var(--border-thin);
+        transform: rotate(-8deg);
+        transition: transform var(--dur-base) var(--ease-snap);
+      }
+
+      .nav-brand:hover .nav-brand-mark {
+        transform: rotate(82deg);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .nav-link {
+        font-size: var(--text-sm);
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        padding: var(--space-2) var(--space-3);
+        border-bottom: 3px solid transparent;
+        transition: border-color var(--dur-fast);
+      }
+
+      .nav-link:hover {
+        border-bottom-color: var(--color-ink);
       }
 
       .nav-cart {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0.5rem 0.75rem;
-        border-radius: 6px;
-        font-weight: 500;
-        transition: background 0.2s;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+        font-size: var(--text-sm);
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--color-paper);
+        background: var(--color-ink);
+        border: var(--border-thin);
+        transition: background var(--dur-fast), color var(--dur-fast);
+      }
+
+      .nav-cart svg {
+        width: 1.1em;
+        height: 1.1em;
+        flex-shrink: 0;
       }
 
       .nav-cart:hover {
-        background: #f0f0f0;
+        background: var(--color-accent);
+        color: var(--color-ink);
       }
 
       @media (max-width: 480px) {
-        .container {
-          padding: 1rem 0.75rem;
-        }
-
-        .nav {
-          margin-bottom: 1rem;
-        }
-
-        .nav-brand {
-          font-size: 1.1rem;
+        .nav-link--shop {
+          display: none;
         }
       }
 
+      /* =========================================================
+         FOOTER
+         ========================================================= */
       .site-footer {
-        margin-top: 3rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid #e0e0e0;
-        text-align: center;
+        --color-focus: var(--color-accent);
+        margin-top: var(--space-8);
+        background: var(--color-ink);
+        color: var(--color-paper);
+        border-top: 6px solid var(--color-accent);
+        overflow: hidden;
+      }
+
+      .footer-inner {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: var(--space-7) var(--gutter) var(--space-5);
+      }
+
+      .footer-wordmark {
+        font-family: var(--font-display);
+        font-size: clamp(4rem, 23vw, 18.75rem);
+        line-height: 0.8;
+        text-transform: uppercase;
+        letter-spacing: -0.005em;
+        color: var(--color-paper);
+        margin-bottom: var(--space-6);
+        overflow-wrap: anywhere;
+      }
+
+      .footer-wordmark span {
+        color: var(--color-accent);
+      }
+
+      .footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        border-top: 1px solid #3a3833;
+        padding-top: var(--space-4);
       }
 
       .footer-links {
+        list-style: none;
         display: flex;
-        justify-content: center;
-        gap: 1.5rem;
-        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-5);
       }
 
       .footer-links a {
-        color: #666;
-        font-size: 0.85rem;
-        transition: color 0.2s;
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--color-paper);
+        border-bottom: 2px solid transparent;
+        padding-bottom: 2px;
+        transition: border-color var(--dur-fast);
       }
 
       .footer-links a:hover {
-        color: #1a1a1a;
+        border-bottom-color: var(--color-accent);
       }
 
       .footer-copy {
-        color: #999;
-        font-size: 0.75rem;
+        color: var(--color-muted-on-ink);
+        font-size: var(--text-xs);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <nav class="nav">
-        <a href={withBase('/')} class="nav-brand">teesh-art</a>
-        <a href={withBase('/cart')} class="nav-cart">
-          🛒 <CartCount client:load />
-        </a>
-      </nav>
-      <slot />
-      <footer class="site-footer">
-        <div class="footer-links">
-          <a href={withBase('/refund')}>Refund Policy</a>
-          <a href={withBase('/privacy')}>Privacy</a>
-          <a href={withBase('/terms')}>Terms</a>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header">
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          {[0, 1].map(() => (
+            <>
+              {tickerItems.map((t) => <span>{t}</span>)}
+              {tickerItems.map((t) => <span>{t}</span>)}
+            </>
+          ))}
         </div>
-        <p class="footer-copy">© 2026 teesh-art</p>
-      </footer>
-    </div>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href={withBase('/')} class="nav-brand">
+          <span class="nav-brand-mark" aria-hidden="true"></span>teesh-art
+        </a>
+        <div class="nav-links">
+          <a href={withBase('/#catalog')} class="nav-link nav-link--shop">Shop</a>
+          <a href={withBase('/cart')} class="nav-cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+              <path d="M5 8h14l-1.2 12H6.2L5 8Z" />
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+            <CartCount client:load />
+          </a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" class="container">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-wordmark" aria-hidden="true">teesh<span>-</span>art</p>
+        <div class="footer-row">
+          <ul class="footer-links">
+            <li><a href={withBase('/refund')}>Refund Policy</a></li>
+            <li><a href={withBase('/privacy')}>Privacy</a></li>
+            <li><a href={withBase('/terms')}>Terms</a></li>
+          </ul>
+          <p class="footer-copy">© {year} teesh-art</p>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

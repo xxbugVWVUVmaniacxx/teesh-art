@@ -49,9 +49,18 @@ export default function AddToCart({ productId, name, priceCents, image, selected
     <button
       onClick={handleClick}
       disabled={isDisabled}
-      className={`add-to-cart-btn ${added ? 'add-to-cart-btn--added' : ''}`}
+      className={`btn add-to-cart-btn ${added ? 'add-to-cart-btn--added' : ''}`}
     >
-      {added ? 'Added!' : 'Add to Cart'}
+      {added ? (
+        <>
+          <svg className="btn-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+            <path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          </svg>
+          Added!
+        </>
+      ) : (
+        'Add to Cart'
+      )}
     </button>
   );
 }
