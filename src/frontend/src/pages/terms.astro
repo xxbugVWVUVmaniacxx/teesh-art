@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
 ---
 
 <Base title="Terms of Service — teesh-art">
@@ -42,10 +43,10 @@ import Base from '../layouts/Base.astro';
     <p>Our total liability for any claim is limited to the amount you paid for the relevant order.</p>
 
     <h2>Refunds and replacements</h2>
-    <p>Please see our <a href="/refund">Refund Policy</a> for details on replacements for defective items.</p>
+    <p>Please see our <a href={withBase('/refund')}>Refund Policy</a> for details on replacements for defective items.</p>
 
     <h2>Privacy</h2>
-    <p>Your use of this site is also governed by our <a href="/privacy">Privacy Policy</a>.</p>
+    <p>Your use of this site is also governed by our <a href={withBase('/privacy')}>Privacy Policy</a>.</p>
 
     <h2>Governing law</h2>
     <p>These terms are governed by the laws of the State of Washington, USA. Any disputes will be resolved in the courts of Washington State.</p>

@@ -547,7 +547,11 @@ Chosen for simplicity — repo is already on GitHub, no additional service to co
 6. Sync `dist/` to S3 static bucket
 7. Invalidate CloudFront cache
 
-#### 3. `test.yml` — PR validation
+#### 3. `preview-site.yml` — PR preview deploys
+
+See [Preview deploys](#preview-deploys).
+
+#### 4. `test.yml` — PR validation
 
 **Trigger:** Pull request to `main`
 
@@ -567,14 +571,63 @@ The test suite runs against the actual deployed infrastructure, not mocks.
 
 ### AWS access (GitHub Actions)
 
-No long-lived keys. Each deploy workflow assumes its own role through OIDC, from `main` only. The roles are defined in `infra/github-oidc.yml`.
+No long-lived keys. Each deploy workflow assumes its own role through OIDC. The roles are defined in `infra/github-oidc.yml`.
 
-| Role | Purpose |
-|------|---------|
-| `teesh-art-github-backend-deploy` | SAM deploy of code, config and routes |
-| `teesh-art-github-site-deploy` | S3 sync + CloudFront invalidation |
+| Role | Trusted for | Purpose |
+|------|-------------|---------|
+| `teesh-art-github-backend-deploy` | `main`, `deploy-infra.yml` | SAM deploy of code, config and routes |
+| `teesh-art-github-site-deploy` | `main`, `deploy-site.yml` | S3 sync + CloudFront invalidation |
+| `teesh-art-github-preview-deploy` | `pull_request` events, `preview-site.yml` | Write/delete `pr-*` in the preview bucket + invalidate the preview distribution |
 
 IAM and table changes are deployed by an admin. See [rollout and limits](github-oidc-rollout.md).
+
+### Preview deploys
+
+Every same-repo PR that touches `src/frontend/**` gets its own copy of the site at
+`https://<PREVIEW_DOMAIN>/pr-<N>/`, linked from one sticky PR comment. Fork PRs are skipped.
+
+- **Hosting:** `infra/preview-site.yml` (stack `teesh-art-preview-site`): private bucket
+  `teesh-art-preview-411974344834` (OAC only), its own CloudFront distribution with the same
+  index-rewrite function as production, and `X-Robots-Tag: noindex`. Objects under `pr-` expire
+  after 30 days as a backstop for missed cleanups. There is no custom 404: a missing page returns
+  S3's 403.
+- **Base path:** the build sets `ASTRO_BASE=/pr-<N>`; `astro.config.mjs` uses it as `base`
+  (default `/`). Internal links go through `withBase()` in `src/lib/url.ts`, so production output
+  is unchanged. New internal links must use it too.
+- **Workflow:** `build` (contents: read, no AWS) → artifact → `deploy` (id-token: write, no
+  checkout; `s3 sync --delete` to `pr-<N>/`, invalidate `/pr-<N>/*`) → `comment`
+  (pull-requests: write only). On close, `cleanup` deletes `pr-<N>/`.
+- **API:** `template.yaml` adds the preview origin to the HttpApi CORS list by importing
+  `teesh-art-preview-site-DomainName`. Previews use the live API and live Stripe; Stripe returns
+  to `SiteUrl` (production) because the backend builds the success and cancel URLs.
+- **Trust:** any collaborator who can push a branch can change the workflow that assumes the
+  preview role, so the role can only touch the preview bucket's `pr-*` keys and the preview
+  distribution.
+
+**One-time setup (admin, before merging the PR that adds this):**
+
+1. Deploy the hosting stack:
+
+   ```powershell
+   aws cloudformation deploy --template-file infra/preview-site.yml --stack-name teesh-art-preview-site --region us-east-1
+   ```
+
+2. Redeploy the OIDC stack to add the preview role (same command as
+   [rollout step 1](github-oidc-rollout.md#rollout)).
+3. Store the distribution ID and domain as repo variables, from the stack outputs:
+
+   ```powershell
+   gh variable set PREVIEW_DISTRIBUTION_ID --body (aws cloudformation describe-stacks --stack-name teesh-art-preview-site --region us-east-1 --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" --output text)
+   ```
+
+   ```powershell
+   gh variable set PREVIEW_DOMAIN --body (aws cloudformation describe-stacks --stack-name teesh-art-preview-site --region us-east-1 --query "Stacks[0].Outputs[?OutputKey=='DomainName'].OutputValue" --output text)
+   ```
+
+4. Merge. `deploy-infra.yml` then adds the CORS origin; it fails if step 1 hasn't run.
+
+The hosting stack can't be deleted while `teesh-art` or `teesh-art-github-oidc` imports its
+exports.
 
 ---
 
