@@ -18,3 +18,7 @@ license here (it must permit commercial use).
 
 Designs in `src/frontend/src/designs/` are placeholders created for this repo and are marked
 "PLACEHOLDER". Replace them with real artwork before launch.
+
+Design text is outlined to paths (no `<text>` elements) so mockups render identically on any
+build machine; `make-mockups.mjs` rejects SVG designs that still contain `<text>`. The outlines
+come from Anton and Space Grotesk (SIL Open Font License 1.1, commercial use allowed).

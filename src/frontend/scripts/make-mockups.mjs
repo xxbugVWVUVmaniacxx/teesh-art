@@ -200,6 +200,11 @@ async function loadDesign(designImage) {
   } else {
     input = fs.readFileSync(path.join(srcDir, designImage));
   }
+  // librsvg renders <text> with whatever fonts the build machine has, so CI and
+  // local output would differ. Designs must ship text outlined to paths.
+  if (/\.svg$/i.test(designImage) && /<text\b/.test(input.toString('utf8'))) {
+    throw new Error(`${designImage} contains <text>; outline text to paths before committing`);
+  }
   // Render at 2x print size for crisp edges before the displacement resample.
   const { data, info } = await sharp(input, { density: 144 })
     .resize(PRINT.w * 2, PRINT.h * 2, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
