@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CartItem } from '../lib/types';
 import { CART_KEY } from '../lib/cart';
 import { formatPrice } from '../lib/format';
+import { withBase } from '../lib/url';
 
 const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -93,7 +94,12 @@ export default function CartIsland() {
   }
 
   if (cart.length === 0) {
-    return <p>Your cart is empty.</p>;
+    return (
+      <div className="cart-empty">
+        <p className="cart-empty-title">Your cart is empty.</p>
+        <a href={withBase('/#catalog')} className="btn">Shop the drop</a>
+      </div>
+    );
   }
 
   return (
@@ -144,17 +150,24 @@ export default function CartIsland() {
 
       <div className="cart-footer">
         <p className="cart-total">
-          Total: {formatPrice(total)}
+          <span className="cart-total-label">Total</span>
+          <span className="cart-total-value">{formatPrice(total)}</span>
         </p>
 
         {error && (
-          <p className="cart-error">{error}</p>
+          <p className="cart-error" role="alert">
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+              <path d="M8 1.5L15 14H1L8 1.5Z" fill="currentColor" />
+              <path d="M8 6v4M8 11.5v1.5" stroke="#e69f00" strokeWidth="1.8" />
+            </svg>
+            <span><strong>Error:</strong> {error}</span>
+          </p>
         )}
 
         <button
           onClick={handleCheckout}
           disabled={loading}
-          className={`cart-checkout-btn ${loading ? 'cart-checkout-btn--loading' : ''}`}
+          className={`btn cart-checkout-btn ${loading ? 'cart-checkout-btn--loading' : ''}`}
         >
           {loading ? 'Processing...' : 'Checkout'}
         </button>
