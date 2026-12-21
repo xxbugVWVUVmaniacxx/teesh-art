@@ -516,6 +516,22 @@ const tickerItems = ['Original art', 'Printed on demand', 'Wear it loud', 'teesh
         border-bottom-color: var(--color-accent);
       }
 
+      .footer-credit {
+        margin-top: var(--space-3);
+        color: var(--color-muted-on-ink);
+        font-size: var(--text-xs);
+        letter-spacing: 0.02em;
+      }
+
+      .footer-credit a {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .footer-credit a:hover {
+        color: var(--color-paper);
+      }
+
       .footer-copy {
         color: var(--color-muted-on-ink);
         font-size: var(--text-xs);
@@ -567,6 +583,10 @@ const tickerItems = ['Original art', 'Printed on demand', 'Wear it loud', 'teesh
           </ul>
           <p class="footer-copy">© {year} teesh-art</p>
         </div>
+        <!-- Required by CC-BY 3.0 for public/models/tshirt.glb (see public/models/LICENSE.md). -->
+        <p class="footer-credit">
+          <a href="https://poly.pizza/m/bdOMzzh-fSl" target="_blank" rel="noopener">3D shirt model by Poly by Google</a>{' '}(<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener license">CC-BY 3.0</a>)
+        </p>
       </div>
     </footer>
   </body>
