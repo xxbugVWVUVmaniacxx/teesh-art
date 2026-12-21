@@ -38,6 +38,10 @@ const ALL_SIZES_AVAILABLE = {
   XL: { available: true },
 };
 
+// Old placeholder products, hidden from the catalog (status "draft"). test-tee-001 stays
+// active because the E2E tests use it.
+const RETIRED = new Set(["test-tee-002", "test-tee-003", "test-tee-004", "test-tee-005", "test-tee-006"]);
+
 const products = [
   {
     productId: "test-tee-001",
@@ -154,7 +158,7 @@ async function main() {
       images: product.images,
       ...("designImage" in product && { designImage: product.designImage, shirtColor: product.shirtColor }),
       sizes: product.sizes,
-      status: "active",
+      status: RETIRED.has(product.productId) ? "draft" : "active",
       createdAt: now,
       updatedAt: now,
     };
