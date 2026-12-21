@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <!-- PLACEHOLDER design: pattern -->
+  <defs>
+    <clipPath id="c"><rect x="20" y="30" width="560" height="480"/></clipPath>
+    <pattern id="chk" x="20" y="30" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#f4f1ea"/><rect x="40" y="40" width="40" height="40" fill="#f4f1ea"/>
+    </pattern>
+  </defs>
+  <rect x="20" y="30" width="560" height="480" fill="#0f0f0f"/>
+  <rect x="20" y="30" width="560" height="480" fill="url(#chk)"/>
+  <g clip-path="url(#c)" fill="none" stroke-width="24" stroke-linejoin="miter">
+    <polyline stroke="#ff2e88" points="20,250 90,170 160,250 230,170 300,250 370,170 440,250 510,170 580,250"/>
+    <polyline stroke="#19d3da" points="20,350 90,270 160,350 230,270 300,350 370,270 440,350 510,270 580,350"/>
+  </g>
+  <rect x="20" y="30" width="560" height="480" fill="none" stroke="#f4f1ea" stroke-width="8"/>
+  <rect x="20" y="540" width="560" height="100" fill="#ff2e88"/>
+  <text x="300" y="615" font-family="Impact, 'Arial Black', Arial, sans-serif" font-size="78" text-anchor="middle" fill="#0f0f0f" letter-spacing="10">CHECKMATE</text>
+  <text x="300" y="672" font-family="Arial, sans-serif" font-size="18" letter-spacing="6" text-anchor="middle" fill="#f4f1ea">PLACEHOLDER</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <!-- PLACEHOLDER design: badge -->
+  <circle cx="300" cy="300" r="285" fill="#1b2a41"/>
+  <circle cx="300" cy="300" r="268" fill="none" stroke="#f4efe4" stroke-width="6"/>
+  <circle cx="300" cy="300" r="150" fill="none" stroke="#f4efe4" stroke-width="6"/>
+  <circle cx="300" cy="300" r="140" fill="#c8402a"/>
+  <g font-family="Impact, 'Arial Black', Arial, sans-serif" fill="#f4efe4" text-anchor="middle">
+    <text x="300" y="95" font-size="56" transform="rotate(-62.40 300 300)">D</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-52.80 300 300)">O</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-43.20 300 300)">W</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-33.60 300 300)">N</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-24.00 300 300)">T</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-14.40 300 300)">O</text>
+    <text x="300" y="95" font-size="56" transform="rotate(-4.80 300 300)">W</text>
+    <text x="300" y="95" font-size="56" transform="rotate(4.80 300 300)">N</text>
+    <text x="300" y="95" font-size="56" transform="rotate(24.00 300 300)">S</text>
+    <text x="300" y="95" font-size="56" transform="rotate(33.60 300 300)">K</text>
+    <text x="300" y="95" font-size="56" transform="rotate(43.20 300 300)">A</text>
+    <text x="300" y="95" font-size="56" transform="rotate(52.80 300 300)">T</text>
+    <text x="300" y="95" font-size="56" transform="rotate(62.40 300 300)">E</text>
+    <text x="300" y="535" font-size="50" transform="rotate(61.60 300 300)">C</text>
+    <text x="300" y="535" font-size="50" transform="rotate(52.80 300 300)">L</text>
+    <text x="300" y="535" font-size="50" transform="rotate(44.00 300 300)">U</text>
+    <text x="300" y="535" font-size="50" transform="rotate(35.20 300 300)">B</text>
+    <text x="300" y="535" font-size="50" transform="rotate(17.60 300 300)">*</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-0.00 300 300)">E</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-8.80 300 300)">S</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-17.60 300 300)">T</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-35.20 300 300)">2</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-44.00 300 300)">0</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-52.80 300 300)">2</text>
+    <text x="300" y="535" font-size="50" transform="rotate(-61.60 300 300)">6</text>
+    <text x="300" y="352" font-size="150">DS</text>
+  </g>
+  <rect x="170" y="610" width="260" height="46" rx="6" fill="#f4efe4"/>
+  <text x="300" y="642" font-family="Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="7" text-anchor="middle" fill="#1b2a41">PLACEHOLDER</text>
+</svg>

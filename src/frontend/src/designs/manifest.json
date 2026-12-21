@@ -1,0 +1,6 @@
+{
+  "test-tee-101": { "designImage": "designs/stay-loud-type.svg", "shirtColor": "#111111" },
+  "test-tee-102": { "designImage": "designs/bolt-wheel-graphic.svg", "shirtColor": "#f5f5f2" },
+  "test-tee-103": { "designImage": "designs/club-badge.svg", "shirtColor": "#b4b6ba" },
+  "test-tee-104": { "designImage": "designs/checker-zigzag-pattern.svg", "shirtColor": "#111111" }
+}

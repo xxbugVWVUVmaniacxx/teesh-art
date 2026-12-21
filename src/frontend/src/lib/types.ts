@@ -13,5 +13,7 @@ export interface Product {
   description: string;
   priceCents: number;
   images: string[];
+  designImage?: string;
+  shirtColor?: string;
   sizes: Record<string, { available: boolean }>;
 }

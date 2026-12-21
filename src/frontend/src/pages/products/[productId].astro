@@ -4,6 +4,7 @@ import { withBase } from '../../lib/url';
 import ProductActions from '../../components/ProductActions.tsx';
 import type { Product } from '../../lib/types';
 import { formatPrice } from '../../lib/format';
+import { productImage } from '../../lib/mockup';
 
 export async function getStaticPaths() {
   const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
@@ -31,7 +32,7 @@ const { product } = Astro.props as { product: Product };
 
   <div class="product-detail">
     <div class="product-media">
-      <img src={product.images[0]} alt={product.name} class="product-image" />
+      <img {...productImage(product)} sizes="(min-width: 800px) 50vw, 100vw" alt={product.name} class="product-image" />
       <span class="product-sticker" aria-hidden="true">teesh<br />-art</span>
     </div>
     <div class="product-info">
@@ -44,7 +45,7 @@ const { product } = Astro.props as { product: Product };
         productId={product.productId}
         name={product.name}
         priceCents={product.priceCents}
-        image={product.images[0]}
+        image={productImage(product).src}
         sizes={product.sizes}
       />
       <ul class="product-notes">

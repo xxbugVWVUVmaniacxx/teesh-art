@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+  <!-- PLACEHOLDER design: graphic -->
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#111"/></pattern>
+  </defs>
+  <circle cx="300" cy="300" r="270" fill="#111"/>
+  <circle cx="300" cy="300" r="225" fill="#f2c200"/>
+  <circle cx="300" cy="300" r="225" fill="url(#dots)" opacity="0.35"/>
+  <circle cx="300" cy="300" r="80" fill="#111"/>
+  <circle cx="300" cy="300" r="30" fill="#f2c200"/>
+  <g stroke="#111" stroke-width="22" stroke-linecap="round">
+    <line x1="300" y1="95" x2="300" y2="145"/><line x1="300" y1="455" x2="300" y2="505"/>
+    <line x1="95" y1="300" x2="145" y2="300"/><line x1="455" y1="300" x2="505" y2="300"/>
+  </g>
+  <polygon points="360,20 190,350 290,350 235,600 430,240 320,240" fill="#e8262a" stroke="#111" stroke-width="14" stroke-linejoin="round"/>
+  <text x="300" y="665" font-family="Impact, 'Arial Black', Arial, sans-serif" font-size="60" text-anchor="middle" fill="#111" letter-spacing="4">FULL VOLTAGE</text>
+  <text x="300" y="692" font-family="Arial, sans-serif" font-size="16" letter-spacing="6" text-anchor="middle" fill="#111">PLACEHOLDER</text>
+</svg>
