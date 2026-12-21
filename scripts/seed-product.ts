@@ -1,5 +1,5 @@
 /**
- * Seed script — writes 6 products with size variants to DynamoDB.
+ * Seed script — writes 10 products with size variants to DynamoDB.
  * Uses PutCommand to overwrite existing items (delete-and-reseed).
  *
  * Usage:
@@ -17,6 +17,7 @@
 
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
+import designs from "../src/frontend/src/designs/manifest.json" with { type: "json" };
 
 function parseArgs(args: string[]): Record<string, string> {
   const result: Record<string, string> = {};
@@ -29,6 +30,17 @@ function parseArgs(args: string[]): Record<string, string> {
   }
   return result;
 }
+
+const ALL_SIZES_AVAILABLE = {
+  S: { available: true },
+  M: { available: true },
+  L: { available: true },
+  XL: { available: true },
+};
+
+// Old placeholder products, hidden from the catalog (status "draft"). test-tee-001 stays
+// active because the E2E tests use it.
+const RETIRED = new Set(["test-tee-002", "test-tee-003", "test-tee-004", "test-tee-005", "test-tee-006"]);
 
 const products = [
   {
@@ -79,7 +91,42 @@ const products = [
     sizes: { S: { available: false }, M: { available: false }, L: { available: false }, XL: { available: false } },
     images: ["https://placehold.co/600x600/333/c00?text=404"],
   },
-];
+  // Placeholder streetwear designs. designImage/shirtColor come from the manifest
+  // (src/frontend/src/designs/manifest.json), which also drives scripts/make-mockups.mjs.
+  // `images` keeps a placehold.co fallback so older consumers (checkout) keep working.
+  {
+    productId: "test-tee-101",
+    name: "Stay Loud Tee",
+    description: "Heavy stacked type in bone and red on a black tee. Placeholder art.",
+    priceCents: 2800,
+    sizes: ALL_SIZES_AVAILABLE,
+    images: ["https://placehold.co/600x600/111/f4f1ea?text=Stay+Loud"],
+  },
+  {
+    productId: "test-tee-102",
+    name: "Full Voltage Tee",
+    description: "Lightning bolt through a halftone wheel on a white tee. Placeholder art.",
+    priceCents: 3200,
+    sizes: ALL_SIZES_AVAILABLE,
+    images: ["https://placehold.co/600x600/f5f5f2/111?text=Full+Voltage"],
+  },
+  {
+    productId: "test-tee-103",
+    name: "Downtown Skate Club Tee",
+    description: "Round club badge in navy and rust on a heather gray tee. Placeholder art.",
+    priceCents: 3400,
+    sizes: ALL_SIZES_AVAILABLE,
+    images: ["https://placehold.co/600x600/b4b6ba/1b2a41?text=Skate+Club"],
+  },
+  {
+    productId: "test-tee-104",
+    name: "Checkmate Tee",
+    description: "Checkerboard and zigzag pattern block on a black tee. Placeholder art.",
+    priceCents: 3000,
+    sizes: ALL_SIZES_AVAILABLE,
+    images: ["https://placehold.co/600x600/111/ff2e88?text=Checkmate"],
+  },
+].map((p) => ({ ...p, ...(designs as Record<string, { designImage: string; shirtColor: string }>)[p.productId] }));
 
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
@@ -109,8 +156,9 @@ async function main() {
       priceCents: product.priceCents,
       currency: "usd",
       images: product.images,
+      ...("designImage" in product && { designImage: product.designImage, shirtColor: product.shirtColor }),
       sizes: product.sizes,
-      status: "active",
+      status: RETIRED.has(product.productId) ? "draft" : "active",
       createdAt: now,
       updatedAt: now,
     };

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { withBase } from '../lib/url';
 import type { Product } from '../lib/types';
 import { formatPrice } from '../lib/format';
+import { productImage } from '../lib/mockup';
 
 const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -64,7 +65,7 @@ const isSoldOut = (p: Product) =>
           return (
             <a href={withBase(`/products/${product.productId}`)} class:list={['card', { 'card--sold-out': soldOut }]}>
               <div class="card-media">
-                <img src={product.images[0]} alt={product.name} loading={i < 4 ? 'eager' : 'lazy'} />
+                <img {...productImage(product)} sizes="(min-width: 900px) 300px, 50vw" alt={product.name} loading={i < 4 ? 'eager' : 'lazy'} />
                 <span class="card-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 {soldOut && (
                   <span class="card-flag">

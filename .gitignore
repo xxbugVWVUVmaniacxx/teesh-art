@@ -30,3 +30,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Generated shirt mockups (built by src/frontend/scripts/make-mockups.mjs)
+src/frontend/public/mockups/*.webp
