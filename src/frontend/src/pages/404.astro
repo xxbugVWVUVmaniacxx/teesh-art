@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
 ---
 
 <Base title="Not Found — teesh-art">
@@ -7,7 +8,7 @@ import Base from '../layouts/Base.astro';
     <h1>404</h1>
     <p class="message">Page not found</p>
     <p class="detail">The page you're looking for doesn't exist or has been moved.</p>
-    <a href="/" class="home-link">← Back to shop</a>
+    <a href={withBase('/')} class="home-link">← Back to shop</a>
   </div>
 </Base>
 

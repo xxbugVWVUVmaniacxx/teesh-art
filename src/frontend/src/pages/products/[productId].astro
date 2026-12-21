@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { withBase } from '../../lib/url';
 import ProductActions from '../../components/ProductActions.tsx';
 import type { Product } from '../../lib/types';
 import { formatPrice } from '../../lib/format';
@@ -26,7 +27,7 @@ const { product } = Astro.props as { product: Product };
 ---
 
 <Base title={`${product.name} — teesh-art`}>
-  <a href="/" style="display: inline-block; margin-bottom: 1rem; color: #666;">← Back</a>
+  <a href={withBase('/')} style="display: inline-block; margin-bottom: 1rem; color: #666;">← Back</a>
 
   <div class="product-detail">
     <img src={product.images[0]} alt={product.name} class="product-image" />

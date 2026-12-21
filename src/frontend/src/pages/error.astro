@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
 ---
 
 <Base title="Something went wrong — teesh-art">
@@ -7,8 +8,8 @@ import Base from '../layouts/Base.astro';
     <h1>Something went wrong</h1>
     <p class="detail">We hit an unexpected error. Please try again in a moment.</p>
     <div class="actions">
-      <a href="/" class="home-link">← Back to shop</a>
-      <a href="/cart" class="cart-link">View cart</a>
+      <a href={withBase('/')} class="home-link">← Back to shop</a>
+      <a href={withBase('/cart')} class="cart-link">View cart</a>
     </div>
   </div>
 </Base>

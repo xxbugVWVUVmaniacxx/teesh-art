@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
 import type { Product } from '../lib/types';
 import { formatPrice } from '../lib/format';
 
@@ -28,7 +29,7 @@ try {
   ) : (
     <div class="grid">
       {products.map((product) => (
-        <a href={`/products/${product.productId}`} class="card">
+        <a href={withBase(`/products/${product.productId}`)} class="card">
           <img src={product.images[0]} alt={product.name} />
           <div class="card-body">
             <h2>{product.name}</h2>

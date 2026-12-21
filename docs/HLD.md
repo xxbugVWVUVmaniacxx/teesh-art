@@ -120,7 +120,7 @@ All pages include a site footer with links to policy pages.
 | IaC | SAM | Lightest tool for Lambda + API Gateway + DynamoDB. Deploys via CloudFormation under the hood. |
 | Fulfillment | Pluggable provider | Architecture doesn't hard-code a printer. Provider is selected at integration time and called via a Lambda. |
 | Email | SES | Native AWS integration, no additional vendor. Domain-verified sending from orders@teesh-art.com. |
-| CI/CD | GitHub Actions | Three workflows: `deploy-infra.yml` (SAM stack), `deploy-site.yml` (frontend to S3 + invalidation), `test.yml` (TypeScript check + API tests on PR). |
+| CI/CD | GitHub Actions | Four workflows: `deploy-infra.yml` (SAM stack), `deploy-site.yml` (frontend to S3 + invalidation), `preview-site.yml` (per-PR frontend preview), `test.yml` (TypeScript check + API tests on PR). |
 | Product variants | Size selection (S/M/L/XL) | Simple variant model stored per-product. Checkout validates availability server-side. |
 | Analytics | GA4 (Google Analytics 4) | E-commerce funnel events tracked client-side. No server-side analytics infrastructure needed. |
 | Monitoring | CloudWatch Alarms → SNS | Catches Lambda errors, API 5xx responses, DynamoDB throttling, and slow checkouts. Alerts delivered via email. |
@@ -128,12 +128,13 @@ All pages include a site footer with links to policy pages.
 
 ## CI/CD
 
-Three GitHub Actions workflows:
+Four GitHub Actions workflows:
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
 | `deploy-infra.yml` | Push to main (infra changes) | `sam build` + `sam deploy` |
 | `deploy-site.yml` | Push to main (frontend changes) | Astro build → S3 sync → CloudFront invalidation |
+| `preview-site.yml` | PR opened/updated/closed (frontend changes) | Builds the PR under `/pr-<N>/` → preview bucket + distribution, posts the URL on the PR; deletes it on close |
 | `test.yml` | Push / PR | Runs API tests (Vitest) and E2E tests (Playwright) |
 
 ## Monitoring & alerting

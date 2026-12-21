@@ -60,6 +60,10 @@ Resources:
           - 'https://teesh-art.com'
           - 'https://www.teesh-art.com'
           - 'https://d1x6j6gxhzrxnh.cloudfront.net'
+          # PR previews (infra/preview-site.yml). That stack must exist before this one deploys.
+          - !Sub
+            - 'https://${PreviewDomain}'
+            - PreviewDomain: !ImportValue teesh-art-preview-site-DomainName
         AllowMethods:
           - GET
           - POST

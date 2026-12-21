@@ -1,5 +1,6 @@
 ---
 import CartCount from '../components/CartCount.tsx';
+import { withBase } from '../lib/url';
 
 interface Props {
   title?: string;
@@ -133,17 +134,17 @@ const { title = 'teesh-art' } = Astro.props;
   <body>
     <div class="container">
       <nav class="nav">
-        <a href="/" class="nav-brand">teesh-art</a>
-        <a href="/cart" class="nav-cart">
+        <a href={withBase('/')} class="nav-brand">teesh-art</a>
+        <a href={withBase('/cart')} class="nav-cart">
           🛒 <CartCount client:load />
         </a>
       </nav>
       <slot />
       <footer class="site-footer">
         <div class="footer-links">
-          <a href="/refund">Refund Policy</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
+          <a href={withBase('/refund')}>Refund Policy</a>
+          <a href={withBase('/privacy')}>Privacy</a>
+          <a href={withBase('/terms')}>Terms</a>
         </div>
         <p class="footer-copy">© 2026 teesh-art</p>
       </footer>

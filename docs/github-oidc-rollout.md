@@ -1,11 +1,12 @@
 # Keyless GitHub deploys: rollout
 
-Replaces long-lived access keys in GitHub Actions with two short-lived, scoped roles.
+Replaces long-lived access keys in GitHub Actions with short-lived, scoped roles.
 
 | Workflow | AWS access | Can do |
 |---|---|---|
 | `deploy-infra.yml` | `teesh-art-github-backend-deploy`, main only | Update code, config and routes of the existing stack |
 | `deploy-site.yml` | `teesh-art-github-site-deploy`, main only | Sync the site bucket, invalidate its distribution |
+| `preview-site.yml` | `teesh-art-github-preview-deploy`, `pull_request` events only | Write and delete `pr-*` in the preview bucket, invalidate the preview distribution ([setup](LLD.md#preview-deploys)) |
 | `test.yml` | none | Type checks, read-only product API tests |
 
 ## Rollout

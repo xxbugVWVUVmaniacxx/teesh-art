@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
 ---
 
 <Base title="Order Confirmed — teesh-art">
@@ -7,7 +8,7 @@ import Base from '../layouts/Base.astro';
     <h1>🎉 Order Confirmed</h1>
     <p>Your order has been placed! Thank you.</p>
     <p class="note">You'll receive a confirmation email shortly.</p>
-    <a href="/" class="continue">← Continue shopping</a>
+    <a href={withBase('/')} class="continue">← Continue shopping</a>
   </div>
 </Base>
 

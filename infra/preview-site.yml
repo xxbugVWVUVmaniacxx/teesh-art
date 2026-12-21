@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: teesh-art - PR preview hosting (private S3 bucket behind its own CloudFront distribution)
+
+# Bootstrap stack. An admin deploys it by hand; CI cannot change it. See docs/LLD.md, "Preview deploys".
+#
+# Each PR is synced to the prefix pr-<N>/ and served at https://<distribution>/pr-<N>/.
+# infra/github-oidc.yml (preview deploy role) and template.yaml (API CORS) import this stack's
+# exports, so deploy this stack first, and remove those imports before deleting it.
+
+Resources:
+  PreviewBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub teesh-art-preview-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      # Backstop for previews whose cleanup job never ran. Every push re-uploads the whole
+      # build, so an open PR's preview only expires after 30 days without a push.
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-previews
+            Status: Enabled
+            Prefix: pr-
+            ExpirationInDays: 30
+          - Id: abort-incomplete-uploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: project
+          Value: teesh-art
+
+  PreviewBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PreviewBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowPreviewDistributionRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${PreviewBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${PreviewDistribution}
+
+  PreviewOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: teesh-art-preview
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Same code as infra/cf-index-rewrite.js: /pr-1/cart -> /pr-1/cart/index.html.
+  PreviewIndexRewrite:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: teesh-art-preview-index-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Rewrite directory URLs to index.html (PR previews)
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri.endsWith('/')) {
+            request.uri += 'index.html';
+          } else if (!uri.includes('.')) {
+            request.uri += '/index.html';
+          }
+          return request;
+        }
+
+  # Keeps previews out of search results.
+  PreviewNoIndexHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: teesh-art-preview-noindex
+        CustomHeadersConfig:
+          Items:
+            - Header: X-Robots-Tag
+              Value: noindex, nofollow
+              Override: true
+
+  PreviewDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: teesh-art PR previews
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: preview-bucket
+            DomainName: !GetAtt PreviewBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt PreviewOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: preview-bucket
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          ResponseHeadersPolicyId: !Ref PreviewNoIndexHeaders
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt PreviewIndexRewrite.FunctionMetadata.FunctionARN
+      Tags:
+        - Key: project
+          Value: teesh-art
+
+Outputs:
+  BucketName:
+    Value: !Ref PreviewBucket
+    Export:
+      Name: !Sub ${AWS::StackName}-BucketName
+  DistributionId:
+    Value: !Ref PreviewDistribution
+    Export:
+      Name: !Sub ${AWS::StackName}-DistributionId
+  DomainName:
+    Value: !GetAtt PreviewDistribution.DomainName
+    Export:
+      Name: !Sub ${AWS::StackName}-DomainName

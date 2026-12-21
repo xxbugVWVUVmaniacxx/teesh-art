@@ -21,9 +21,12 @@ Automated t-shirt storefront. Customers browse designs, purchase via Stripe Chec
 ├── .github/workflows/
 │   ├── deploy-infra.yml       # Backend deploy on template/function changes
 │   ├── deploy-site.yml        # Frontend deploy on src/frontend changes
+│   ├── preview-site.yml       # Per-PR frontend preview at /pr-<N>/
 │   └── test.yml               # Run tests on PR/push
 ├── infra/
-│   └── cf-index-rewrite.js    # CloudFront Function (subdir index rewrites)
+│   ├── cf-index-rewrite.js    # CloudFront Function (subdir index rewrites)
+│   ├── github-oidc.yml        # OIDC provider + deploy roles (admin-deployed)
+│   └── preview-site.yml       # PR preview bucket + distribution (admin-deployed)
 ├── src/
 │   ├── functions/
 │   │   ├── get-products/      # Lambda: product catalog
@@ -107,6 +110,7 @@ GitHub Actions auto-deploys on push to `main`:
 - **deploy-infra.yml** — triggers on changes to `template.yaml` or `src/functions/`
 - **deploy-site.yml** — triggers on changes to `src/frontend/`
 - **test.yml** — type checks and read-only API tests on PRs (no AWS access)
+- **preview-site.yml** — deploys each same-repo PR that touches `src/frontend/` to its own preview URL, posted as a PR comment. See [Preview deploys](docs/LLD.md#preview-deploys).
 
 Deploys sign in to AWS with GitHub OIDC, with no stored keys. See [rollout and limits](docs/github-oidc-rollout.md).
 
