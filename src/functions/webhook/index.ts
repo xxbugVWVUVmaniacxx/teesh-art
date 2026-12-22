@@ -1,9 +1,10 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, QueryCommand, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import Stripe from 'stripe';
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
+import { submitPrintfulOrder, PrintfulItem } from '../lib/printful';
 
 const dynamoClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const secretsClient = new SecretsManagerClient({});
@@ -13,7 +14,7 @@ const TABLE_NAME = process.env.TABLE_NAME!;
 const STRIPE_SECRET_ARN = process.env.STRIPE_SECRET_ARN!;
 
 // Cache secrets across warm invocations
-let cachedSecrets: { stripeKey: string; webhookSecret: string } | null = null;
+let cachedSecrets: { stripeKey: string; webhookSecret: string; printfulToken: string } | null = null;
 
 async function getSecrets() {
   if (cachedSecrets) return cachedSecrets;
@@ -25,6 +26,7 @@ async function getSecrets() {
   cachedSecrets = {
     stripeKey: parsed.STRIPE_SECRET_KEY,
     webhookSecret: parsed.STRIPE_WEBHOOK_SECRET,
+    printfulToken: parsed.PRINTFUL_TOKEN ?? '',
   };
   return cachedSecrets;
 }
@@ -54,9 +56,108 @@ async function orderExistsForSession(stripeSessionId: string): Promise<boolean> 
   return (result.Items?.length ?? 0) > 0;
 }
 
-function submitToFulfillment(order: Record<string, unknown>): void {
-  // No-op stub — will call fulfillment provider API when one is selected
-  console.log('submitToFulfillment (no-op):', JSON.stringify({ orderId: order.orderId, status: order.status }));
+async function submitToFulfillment(
+  printfulToken: string,
+  order: {
+    orderId: string;
+    shippingAddress: any;
+    items: Array<{ name: string; quantity: number; priceCents: number; productId: string | null; size: string | null }>;
+  },
+): Promise<void> {
+  // Guard: no token configured → skip (log). Keeps non-prod/sandbox safe.
+  if (!printfulToken) {
+    console.warn('No Printful token configured, skipping fulfillment:', order.orderId);
+    return;
+  }
+  // Guard: missing shipping address → can't fulfill.
+  if (!order.shippingAddress) {
+    console.warn('No shipping address, skipping fulfillment:', order.orderId);
+    return;
+  }
+
+  try {
+    // Resolve each item to a Printful variant_id + print file URL via the product record.
+    const printfulItems: PrintfulItem[] = [];
+    for (const item of order.items) {
+      if (!item.productId || !item.size) {
+        console.warn('Item missing productId/size, cannot resolve to Printful variant:', order.orderId, item.name);
+        // Skip fulfillment entirely if any item can't be resolved (don't partially fulfill).
+        console.warn('Aborting fulfillment for order (unresolvable item):', order.orderId);
+        return;
+      }
+      const result = await dynamoClient.send(
+        new GetCommand({
+          TableName: TABLE_NAME,
+          Key: { PK: `PRODUCT#${item.productId}`, SK: 'METADATA' },
+        })
+      );
+      const product = result.Item as { printfulVariantIds?: Record<string, number>; printFileUrl?: string } | undefined;
+      const variantId = product?.printfulVariantIds?.[item.size];
+      const fileUrl = product?.printFileUrl;
+      if (!variantId || !fileUrl) {
+        console.warn('Product missing Printful mapping, aborting fulfillment:', order.orderId, item.productId);
+        return;
+      }
+      printfulItems.push({
+        variant_id: variantId,
+        quantity: item.quantity ?? 1,
+        files: [{ url: fileUrl }],
+      });
+    }
+
+    const addr = order.shippingAddress;
+    const confirm = process.env.PRINTFUL_CONFIRM === 'true';
+
+    const result = await submitPrintfulOrder(
+      printfulToken,
+      {
+        external_id: order.orderId,
+        recipient: {
+          name: addr.name ?? '',
+          address1: addr.line1 ?? '',
+          address2: addr.line2 ?? '',
+          city: addr.city ?? '',
+          state_code: addr.state ?? '',
+          country_code: addr.country ?? '',
+          zip: addr.zip ?? '',
+        },
+        items: printfulItems,
+      },
+      confirm,
+    );
+
+    // Success → status submitted + store fulfillmentId
+    await dynamoClient.send(
+      new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: { PK: `ORDER#${order.orderId}`, SK: 'METADATA' },
+        UpdateExpression: 'SET #s = :submitted, fulfillmentId = :fid, updatedAt = :now',
+        ExpressionAttributeNames: { '#s': 'status' },
+        ExpressionAttributeValues: {
+          ':submitted': 'submitted',
+          ':fid': String(result.printfulOrderId),
+          ':now': new Date().toISOString(),
+        },
+      })
+    );
+    console.log('Fulfillment submitted (draft=' + String(!confirm) + '):', order.orderId, 'printfulOrderId=' + result.printfulOrderId);
+  } catch (err) {
+    // Non-blocking: log, mark failed, do NOT throw.
+    console.error('Fulfillment submission failed:', order.orderId, err);
+    try {
+      await dynamoClient.send(
+        new UpdateCommand({
+          TableName: TABLE_NAME,
+          Key: { PK: `ORDER#${order.orderId}`, SK: 'METADATA' },
+          UpdateExpression: 'SET #s = :failed, updatedAt = :now',
+          ExpressionAttributeNames: { '#s': 'status' },
+          ExpressionAttributeValues: { ':failed': 'failed', ':now': new Date().toISOString() },
+        })
+      );
+    } catch (updateErr) {
+      console.error('Also failed to mark order failed:', order.orderId, updateErr);
+    }
+  }
 }
 
 async function sendOrderConfirmation(order: Record<string, unknown>): Promise<void> {
@@ -165,7 +266,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       let fullSession: Stripe.Checkout.Session;
       try {
         fullSession = await stripe.checkout.sessions.retrieve(session.id, {
-          expand: ['line_items', 'collected_information'],
+          expand: ['line_items.data.price.product', 'collected_information'],
         });
       } catch (retrieveErr: any) {
         if (retrieveErr?.statusCode === 404) {
@@ -179,11 +280,17 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       const now = new Date().toISOString();
       const orderId = generateOrderId();
 
-      const items = (fullSession.line_items?.data ?? []).map((li) => ({
-        name: li.description,
-        quantity: li.quantity,
-        priceCents: li.amount_total,
-      }));
+      const items = (fullSession.line_items?.data ?? []).map((li) => {
+        const product = li.price?.product as Stripe.Product | undefined;
+        const md = (product && typeof product === 'object' ? product.metadata : undefined) ?? {};
+        return {
+          name: li.description,
+          quantity: li.quantity,
+          priceCents: li.amount_total,
+          productId: md.productId ?? null,
+          size: md.size ?? null,
+        };
+      });
 
       const collectedShipping = (fullSession as any).collected_information?.shipping_details;
       const shippingAddress = collectedShipping?.address
@@ -223,7 +330,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
       console.log('Order created:', orderId);
       await sendOrderConfirmation(order);
-      submitToFulfillment(order);
+      await submitToFulfillment(secrets.printfulToken, order as any);
     } else {
       console.log('Unhandled event type:', stripeEvent.type);
     }
